@@ -1,42 +1,89 @@
-const btnBuscar = document.getElementById("btnBuscar");
-const inputCep = document.getElementById("cep");
-const resultado = document.getElementById("resultado");
+/*Seleção de elementos*/
+const form = document.getElementById("formCliente");
+const inputNome = document.getElementById("nome");
+const inputCidade = document.getElementById("cidade");
+const selectTipo = document.getElementById("tipo");
+const inputBusca = document.getElementById("busca");
+const listaClientes = document.getElementById("listaClientes");
 
-function buscarCep() {
-    const cep = inputCep.value.trim();
+/*Array principal de Clientes*/
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
 
-    if (cep.length !== 8 || isNaN(cep)) {
-        resultado.innerHTML = "<p style='color:red;'>CEP inválido</p>";
-        return;
+/*Função para renderizar a lista de clientes*/
+function renderizarClientes(lista) {
+    listaClientes.innerHTML = "";
+
+    if (lista.length === 0) {
+    listaClientes.innerHTML = `
+        <p style="padding: 20px; color: #6b7280;">
+            Nenhum cliente encontrado 🔍
+        </p>
+    `;
+    return;
     }
 
-    resultado.innerHTML = "🔄 Buscando endereço...";
 
-    fetch(`https://viacep.com.br/ws/${cep}/json/`)
-        .then(response => response.json())
-        .then(dados => {
-            if (dados.erro) {
-                resultado.innerHTML = "<p style='color:red;'>CEP não encontrado</p>";
-                return;
-            }
+    lista.forEach((cliente, index) => {
+        const card = document.createElement("div");
+        card.classList.add("card");
 
-            resultado.innerHTML = `
-                <h3>Endereço</h3>
-                <p><strong>Logradouro:</strong> ${dados.logradouro}</p>
-                <p><strong>Bairro:</strong> ${dados.bairro}</p>
-                <p><strong>Cidade:</strong> ${dados.localidade}</p>
-                <p><strong>Estado:</strong> ${dados.uf}</p>
+        card.innerHTML = `
+            <h3>${cliente.nome}</h3>
+            <p><strong>Cidade:</strong> ${cliente.cidade}</p>
+            <p><strong>Tipo:</strong> ${cliente.tipo}</p>
+            <button onclick="removerCliente(${index})">Remover</button>
             `;
-        })
-        .catch(() => {
-            resultado.innerHTML = "<p style='color:red;'>Erro ao consultar API</p>";
-        });
+
+        listaClientes.appendChild(card);
+    });
 }
 
-btnBuscar.addEventListener("click", buscarCep);
+/*Adicionar Cliente*/
+form.addEventListener("submit", function (event) {
+    event.preventDefault();
 
-inputCep.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        buscarCep();
+    const nome = inputNome.value.trim();
+    const cidade = inputCidade.value.trim();
+    const tipo = selectTipo.value;
+
+    if (nome === "" || cidade === "" || tipo === "") {
+        alert("Por favor, preencha todos os campos.");
+        return;
     }
+    
+    const novoCliente = {
+        nome, 
+        cidade, 
+        tipo 
+    };
+
+    clientes.push(novoCliente);
+    localStorage.setItem("clientes", JSON.stringify(clientes));
+
+    renderizarClientes(clientes);
+
+    form.reset();
+
 });
+
+/*Remover Cliente*/
+
+function removerCliente(index) {
+    clientes.splice(index, 1);
+    localStorage.setItem("clientes", JSON.stringify(clientes));
+    renderizarClientes(clientes);
+}
+
+/*Buscar Cliente*/
+inputBusca.addEventListener("input", function () {
+    const termo = inputBusca.value.toLowerCase();
+
+    const clientesFiltrados = clientes.filter(cliente =>
+        cliente.nome.toLowerCase().includes(termo)
+    );
+
+    renderizarClientes(clientesFiltrados);
+});
+
+/*Renderizar lista inicial*/
+renderizarClientes(clientes);

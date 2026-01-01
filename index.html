@@ -3,23 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buscador de CEP</title>
+    <title>Controle de Clientes</title>
+    <!--CSS-->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header class="header">
+        <h1>Controle de Clientes</h1>
+        <p>Gerenciamento simples de atendimento</p>
+    </header>
 
     <main class="container">
-        <h1>Buscar Endereço por CEP</h1>
 
-        <input 
-            type="text" 
-            id="cep" 
-            placeholder="Digite o CEP (somente números)"
-        >
+        <!--Formulário-->
+        <section class="form-section">
+            <h2>Novo Cliente</h2>
 
-        <button id="btnBuscar">Buscar</button>
+            <form id="formCliente">
+                <input
+                    type="text"
+                    id="nome"
+                    placeHolder="Nome do Cliente"
+                    required
+                >
+                <input
+                    type="text"
+                    id="cidade"
+                    placeHolder="Cidade do Cliente"
+                    required
+                >
 
-        <div id="resultado"></div>
+                <select id="tipo">
+                    <option value="">Tipo de Cliente</option>
+                    <option value="Hospital">Hospital</option>
+                    <option value="Clínica">Clínica</option>
+                    <option value="Outro">Outro</option>
+                </select>
+                
+                <button type="submit">Adicionar</button>
+            </form>
+        </section>
+
+        <!--Busca-->
+        <section class="search-section">
+            <input
+                type="text"
+                id="busca"
+                placeHolder="Buscar cliente pelo nome..."
+            >
+        </section>
+
+        <!--Lista-->
+        <section class="list-section">
+            <h2>Clientes Cadastrados</h2>
+
+            <div id="listaClientes" class="cards-container">
+                <!-- Cards de clientes serão adicionados aqui dinamicamente via JavaScript -->
+            </div>
+        </section>
+
     </main>
 
     <script src="script.js"></script>
